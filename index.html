@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Casino Bankroll Calculator — how long will your bankroll last?</title>
+<meta name="description" content="Free, open-source bankroll calculator. Enter your bankroll, bet size and slot RTP to see how many spins and how many hours it lasts on average, plus cost per hour and total wagered." />
+<style>
+  :root {
+    --bg:#09090b; --panel:#18181b; --panel2:#101012; --border:#27272a;
+    --text:#fafafa; --muted:#a1a1aa; --dim:#71717a; --accent:#10b981; --accent2:#34d399;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent2); text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:640px; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:2rem; flex-wrap:wrap; }
+  .brand { font-weight:900; letter-spacing:-.02em; font-size:1.05rem; } .brand span { color:var(--accent); }
+  .pill { font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.1em; color:var(--accent2);
+    background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.3); border-radius:999px; padding:.3rem .7rem; }
+  h1 { font-size:clamp(1.7rem,4vw,2.3rem); font-weight:900; letter-spacing:-.03em; margin:0 0 .6rem; text-wrap:balance; }
+  .lede { color:var(--muted); margin:0 0 2rem; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:1rem; padding:1.5rem; }
+  .grid { display:grid; gap:1rem; grid-template-columns:1fr 1fr; }
+  @media (max-width:520px){ .grid { grid-template-columns:1fr; } }
+  label > span { display:block; font-size:.82rem; font-weight:600; color:#d4d4d8; margin-bottom:.45rem; }
+  .money { position:relative; }
+  .money i { position:absolute; left:.85rem; top:50%; transform:translateY(-50%); font-style:normal; font-weight:900; color:var(--dim); font-size:1.1rem; }
+  input { width:100%; background:var(--panel2); border:1px solid #3f3f46; border-radius:.65rem; padding:.65rem .75rem .65rem 1.6rem;
+    color:var(--text); font-size:1.25rem; font-weight:800; font-family:ui-monospace,monospace; }
+  input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+  .seg { display:flex; flex-wrap:wrap; gap:.4rem; }
+  .seg button { background:var(--panel2); border:1px solid #3f3f46; color:var(--muted); border-radius:.55rem; padding:.5rem .7rem;
+    font-weight:700; font-size:.85rem; cursor:pointer; transition:all .12s; }
+  .seg button.on { border-color:var(--accent); background:rgba(16,185,129,.15); color:#fff; }
+  .row2 { margin-top:1.1rem; display:grid; gap:1.1rem; grid-template-columns:1fr 1fr; }
+  @media (max-width:520px){ .row2 { grid-template-columns:1fr; } }
+  .hero { margin-top:1.5rem; border-radius:1rem; padding:1.2rem 1.4rem; background:linear-gradient(135deg,#059669,#10b981); box-shadow:0 12px 34px -12px #10b981; }
+  .hero .k { font-size:.66rem; text-transform:uppercase; letter-spacing:.14em; font-weight:900; color:rgba(255,255,255,.75); margin:0; }
+  .hero .big { font-size:clamp(1.9rem,6vw,2.6rem); font-weight:900; margin:.1rem 0 0; color:#fff; }
+  .hero .sub { margin:.25rem 0 0; font-weight:700; font-size:.85rem; color:rgba(255,255,255,.85); }
+  .stats { margin-top:.85rem; display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem; }
+  @media (max-width:520px){ .stats { grid-template-columns:repeat(2,1fr); } }
+  .stat { border:1px solid var(--border); background:var(--panel2); border-radius:.65rem; padding:.6rem .5rem; text-align:center; }
+  .stat .l { font-size:.6rem; text-transform:uppercase; letter-spacing:.1em; font-weight:800; color:var(--dim); }
+  .stat .v { font-size:1rem; font-weight:900; font-family:ui-monospace,monospace; margin-top:.15rem; }
+  .warn { margin-top:1.3rem; font-size:.78rem; color:var(--dim); line-height:1.6; }
+  footer { margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid var(--border); font-size:.82rem; color:var(--muted); }
+  footer a { font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Bankroll <span>Calculator</span></div>
+    <span class="pill">Expected value</span>
+  </header>
+
+  <h1>How long will your bankroll last?</h1>
+  <p class="lede">Enter your bankroll, bet size and the slot's RTP. This shows the mathematical average: how many spins it buys, how long that lasts, and what it costs per hour.</p>
+
+  <div class="card">
+    <div class="grid">
+      <label><span>Your bankroll</span><div class="money"><i>$</i><input id="bankroll" inputmode="decimal" placeholder="500" /></div></label>
+      <label><span>Bet per spin</span><div class="money"><i>$</i><input id="bet" inputmode="decimal" placeholder="0.50" /></div></label>
+    </div>
+    <div class="row2">
+      <div>
+        <span style="display:block;font-size:.82rem;font-weight:600;color:#d4d4d8;margin-bottom:.45rem;">Slot RTP</span>
+        <div class="seg" id="rtp"></div>
+      </div>
+      <div>
+        <span style="display:block;font-size:.82rem;font-weight:600;color:#d4d4d8;margin-bottom:.45rem;">Spin speed</span>
+        <div class="seg" id="speed"></div>
+      </div>
+    </div>
+
+    <div id="out"></div>
+
+    <p class="warn">⚠️ This is the mathematical average (expected value). Real slot sessions swing hard around it because of volatility, so you could bust much sooner or run far longer. It is not a prediction of any single session, and it assumes no bonuses or rakeback.</p>
+  </div>
+
+  <footer>
+    Built and maintained by <a href="https://rtpspy.com" rel="dofollow">RTPspy</a>, a free live slot RTP and hit-rate tracker.
+    Try the hosted version at <a href="https://rtpspy.com/bankroll-calculator" rel="dofollow">rtpspy.com/bankroll-calculator</a>,
+    or read <a href="https://rtpspy.com/blog/how-long-will-slot-bankroll-last" rel="dofollow">how long a slot bankroll really lasts</a>. MIT licensed.
+  </footer>
+</div>
+
+<script type="module">
+  import { estimateBankroll } from "./calculator.js";
+  const RTPS = [94,95,96,97,98];
+  const SPEEDS = [{s:300,l:"Relaxed"},{s:500,l:"Average"},{s:800,l:"Fast"}];
+  let rtp = 96, speed = 500;
+  const $ = (id) => document.getElementById(id);
+  const money = (n) => n>=1000 ? "$"+Math.round(n).toLocaleString() : n>=1 ? "$"+n.toFixed(2) : "$"+n.toFixed(4);
+  const num = (n) => isFinite(n) ? Math.round(n).toLocaleString() : "∞";
+
+  function seg(el, items, get, set) {
+    el.innerHTML = "";
+    items.forEach((it) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = it.label; b.className = it.value === get() ? "on" : "";
+      b.onclick = () => { set(it.value); [...el.children].forEach((c,i)=>c.className = items[i].value===get()?"on":""); render(); };
+      el.appendChild(b);
+    });
+  }
+  seg($("rtp"), RTPS.map(v=>({value:v,label:v+"%"})), ()=>rtp, v=>rtp=v);
+  seg($("speed"), SPEEDS.map(s=>({value:s.s,label:s.l})), ()=>speed, v=>speed=v);
+
+  function render() {
+    const bankroll = Math.max(0, Number(($("bankroll").value||"").replace(/[^0-9.]/g,"")) || 0);
+    const bet = Math.max(0, Number(($("bet").value||"").replace(/[^0-9.]/g,"")) || 0);
+    if (!(bankroll>0 && bet>0)) { $("out").innerHTML = ""; return; }
+    const r = estimateBankroll({ bankroll, bet, rtp, spinsPerHour: speed });
+    const hrs = r.hours>=1 ? r.hours.toFixed(1)+" hours" : Math.round(r.hours*60)+" min";
+    $("out").innerHTML = `
+      <div class="hero">
+        <p class="k">Your bankroll should last about</p>
+        <p class="big">${num(r.spins)} spins</p>
+        <p class="sub">≈ ${hrs} at this speed</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="l">House edge</div><div class="v">${(r.edge*100).toFixed(1)}%</div></div>
+        <div class="stat"><div class="l">Cost / spin</div><div class="v">${money(r.costPerSpin)}</div></div>
+        <div class="stat"><div class="l">Cost / hour</div><div class="v">${money(r.costPerHour)}</div></div>
+        <div class="stat"><div class="l">Total wagered</div><div class="v">${money(r.totalWagered)}</div></div>
+      </div>`;
+  }
+  $("bankroll").addEventListener("input", render);
+  $("bet").addEventListener("input", render);
+</script>
+</body>
+</html>
